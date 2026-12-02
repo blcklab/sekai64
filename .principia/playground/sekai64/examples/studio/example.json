@@ -1,0 +1,8 @@
+{
+  "description": "A sculptural observatory with metallic surfaces, orbit controls and live renderer statistics.",
+  "autoRun": true,
+  "viewport": {
+    "preset": "responsive",
+    "height": 800
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "title": "Sekai64",
+  "description": "Modular WebGPU and WebGL2 renderer for interactive 3D applications.",
+  "project": {
+    "label": "blcklab/sekai64",
+    "url": "https://github.com/blcklab/sekai64"
+  },
+  "ref": "master",
+  "playground": {
+    "manifest": ".principia/playground.json"
+  }
+}

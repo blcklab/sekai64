@@ -1,0 +1,8 @@
+{
+  "description": "Compare physically based and stylized shading on geometric sculptures.",
+  "autoRun": true,
+  "viewport": {
+    "preset": "responsive",
+    "height": 800
+  }
+}

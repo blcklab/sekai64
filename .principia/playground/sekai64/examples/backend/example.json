@@ -1,0 +1,8 @@
+{
+  "description": "Request automatic WebGPU selection with a fresh-canvas WebGL2 fallback.",
+  "autoRun": true,
+  "viewport": {
+    "preset": "responsive",
+    "height": 800
+  }
+}

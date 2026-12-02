@@ -1,0 +1,8 @@
+{
+  "description": "Explore procedural geometry and scene graph animation.",
+  "autoRun": true,
+  "viewport": {
+    "preset": "responsive",
+    "height": 800
+  }
+}

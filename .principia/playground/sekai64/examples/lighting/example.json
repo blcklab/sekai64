@@ -1,0 +1,8 @@
+{
+  "description": "Adjust a key light, colored fill and directional shadow maps.",
+  "autoRun": true,
+  "viewport": {
+    "preset": "responsive",
+    "height": 800
+  }
+}

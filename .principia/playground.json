@@ -1,0 +1,99 @@
+{
+  "title": "Sekai64 Rendering Studio",
+  "description": "Interactive GPU rendering laboratories using the actual Sekai64 package.",
+  "defaultPlugin": "sekai64",
+  "plugins": [
+    {
+      "id": "sekai64",
+      "label": "Rendering Studio",
+      "adapter": "dom",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/sekai64",
+        "version": "0.8.0-rc.56",
+        "path": "dist/index.js"
+      },
+      "imports": [
+        {
+          "id": "controls",
+          "asset": {
+            "provider": "jsdelivr-npm",
+            "package": "@blcklab/sekai64",
+            "version": "0.8.0-rc.56",
+            "path": "dist/controls/index.js"
+          }
+        }
+      ],
+      "examplesRoot": ".principia/playground/sekai64/examples",
+      "defaultExample": "studio",
+      "examples": [
+        {
+          "id": "studio",
+          "label": "Rendering Studio",
+          "description": "A sculptural observatory with metallic surfaces, orbit controls and live renderer statistics.",
+          "group": "Showcase",
+          "order": 10,
+          "viewport": {
+            "preset": "responsive",
+            "height": 800
+          }
+        },
+        {
+          "id": "materials",
+          "label": "Material Laboratory",
+          "description": "Compare metallic and dielectric surfaces, roughness and exposure.",
+          "group": "Rendering",
+          "order": 20,
+          "viewport": {
+            "preset": "responsive",
+            "height": 800
+          }
+        },
+        {
+          "id": "lighting",
+          "label": "Lighting & Shadows",
+          "description": "Adjust a key light, colored fill and directional shadow maps.",
+          "group": "Rendering",
+          "order": 30,
+          "viewport": {
+            "preset": "responsive",
+            "height": 800
+          }
+        },
+        {
+          "id": "toon",
+          "label": "Toon Gallery",
+          "description": "Compare physically based and stylized shading on geometric sculptures.",
+          "group": "Rendering",
+          "order": 40,
+          "viewport": {
+            "preset": "responsive",
+            "height": 800
+          }
+        },
+        {
+          "id": "geometry",
+          "label": "Geometry Gallery",
+          "description": "Explore procedural geometry and scene graph animation.",
+          "group": "Scene",
+          "order": 50,
+          "viewport": {
+            "preset": "responsive",
+            "height": 800
+          }
+        },
+        {
+          "id": "backend",
+          "label": "Backend Observatory",
+          "description": "Request automatic WebGPU selection with a fresh-canvas WebGL2 fallback.",
+          "group": "Diagnostics",
+          "order": 60,
+          "viewport": {
+            "preset": "responsive",
+            "height": 800
+          }
+        }
+      ]
+    }
+  ]
+}

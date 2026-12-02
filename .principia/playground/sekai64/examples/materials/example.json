@@ -1,0 +1,8 @@
+{
+  "description": "Compare metallic and dielectric surfaces, roughness and exposure.",
+  "autoRun": true,
+  "viewport": {
+    "preset": "responsive",
+    "height": 800
+  }
+}

@@ -1,0 +1,57 @@
+<main class="studio">
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">BLCKLAB / SEKAI64 / 0.8.0-rc.56</div>
+      <h1>Lighting & Shadows</h1>
+      <p>Adjust a key light, colored fill and directional shadow maps.</p>
+    </div>
+    <div class="backend" id="sekai64-backend">Initializing GPU</div>
+  </header>
+
+  <section class="viewport" id="sekai64-viewport">
+    <canvas id="sekai64-canvas" width="960" height="480" aria-label="Interactive 3D scene"></canvas>
+    <span class="scene-label">RENDERING / LIGHTING &amp; SHADOWS</span>
+    <span class="scene-hint">Drag to orbit · Scroll to zoom</span>
+  </section>
+
+  <section class="metrics" aria-label="Renderer statistics">
+    <div class="metric">
+      <span class="metric-label">FPS</span>
+      <strong id="sekai64-fps">—</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Draw calls</span>
+      <strong id="sekai64-draws">—</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Triangles</span>
+      <strong id="sekai64-triangles">—</strong>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Frame time</span>
+      <strong id="sekai64-frame">—</strong>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Scene controls">
+    <label for="sekai64-key">
+      <span>Key light intensity · <strong id="sekai64-key-value">2.2</strong></span>
+      <input id="sekai64-key" type="range" min="0" max="4" step="0.05" value="2.2">
+    </label>
+    <label for="sekai64-fill">
+      <span>Fill light intensity · <strong id="sekai64-fill-value">8</strong></span>
+      <input id="sekai64-fill" type="range" min="0" max="15" step="0.1" value="8">
+    </label>
+    <label for="sekai64-azimuth">
+      <span>Light direction · <strong id="sekai64-azimuth-value">35</strong></span>
+      <input id="sekai64-azimuth" type="range" min="-180" max="180" step="1" value="35">
+    </label>
+  </section>
+
+  <div class="actions">
+    <button id="sekai64-spin" type="button" aria-pressed="false">Auto rotate</button>
+    <button id="sekai64-shadow-toggle" type="button" aria-pressed="true">Shadows on</button>
+    <button id="sekai64-home-view" type="button">Home view</button>
+  </div>
+  <p id="sekai64-status" class="status" aria-live="polite">Loading Sekai64…</p>
+</main>
