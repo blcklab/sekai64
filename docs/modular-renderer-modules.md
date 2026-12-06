@@ -1,21 +1,21 @@
-# Modular renderer features
+# Renderer modules
 
-Sekai64 0.8 uses explicit module installation. Importing a subpath has no global side effect.
+Pass modules to `createEngine()` to turn on optional features. Importing a subpath gives you the API, and installing its module connects it to the engine.
 
 ```ts
 import { createEngine } from '@blcklab/sekai64'
 import { createAnimationRendererModule } from '@blcklab/sekai64/animation'
 import { createRendererRecoveryModule } from '@blcklab/sekai64/recovery'
 
-const animation = createAnimationRendererModule()
-const recovery = createRendererRecoveryModule()
-
 const engine = await createEngine({
-  canvas,
-  modules: [animation, recovery],
+  canvas: '#app',
+  modules: [
+    createAnimationRendererModule(),
+    createRendererRecoveryModule(),
+  ],
 })
 ```
 
-Module dependencies are ordered before setup. Duplicate IDs, missing dependencies, and dependency cycles fail deterministically. Disposal runs in reverse order and awaits module cleanup.
+The engine sets up dependencies first. It rejects duplicate module IDs, missing dependencies, and cycles. Use `await engine.disposeAsync()` to wait for cleanup in reverse setup order.
 
-The module host exposes per-module capabilities separately from the renderer's core capability object.
+The module host reports its capabilities separately from `engine.capabilities`, which describes the active renderer.

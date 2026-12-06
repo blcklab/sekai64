@@ -1,3 +1,3 @@
-# @sekai64-internal/renderer-webgpu
+# WebGPU renderer
 
-Private workspace module for Sekai64. It is compiled into the public `@blcklab/sekai64/renderer-webgpu` subpath and is not published independently.
+Choose `renderer: 'webgpu'` when you create an engine, or import `WebGPURenderer` from `@blcklab/sekai64/renderers/webgpu`. See the [compatibility guide](../../docs/compatibility.md) for backend selection and capability checks.

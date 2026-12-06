@@ -1,54 +1,33 @@
-# Renderer Adapter Guidance
+# Integrate a scene or world system
 
-Sekai64 is designed to render scenes directly and to serve as a backend for renderer-independent compilers.
+Keep application state in your own scene or world system. In the adapter, map each compiled object ID to a Sekai64 node, and share materials and geometry across objects that use the same resources.
 
-## Recommended boundary
+## Share geometry and materials
 
-A compiler or world runtime should keep its own document, constraints, entity state, collision descriptions, portals, and history. Its renderer adapter should translate compiled primitives into Sekai64 nodes.
-
-```txt
-Compiled primitive ID → Sekai64 Node
-Compiled material ID  → shared Sekai64 Material
-Reusable geometry key → shared Sekai64 Geometry
-Room ID               → Sekai64 Node group
-```
-
-## Shared resources
-
-Create one unit geometry per reusable primitive and scale scene nodes:
+Track those resources in an engine scope. Set `ownsResources: false` on meshes that reference the shared resources.
 
 ```ts
+import { BoxGeometry, Mesh } from '@blcklab/sekai64'
+
 const scope = engine.resources.createScope('compiled-world')
 const unitBox = scope.track(new BoxGeometry())
-const unitPlane = scope.track(new PlaneGeometry())
-const unitCylinder = scope.track(new CylinderGeometry())
+const wallMaterial = scope.track(sharedWallMaterial)
 
 const wall = new Mesh({
   geometry: unitBox,
-  material: sharedWallMaterial,
-  ownsResources: false
+  material: wallMaterial,
+  ownsResources: false,
 })
 wall.scale.set(width, height, thickness)
 ```
 
-Dispose nodes independently, then dispose the shared scope once when the mounted world is replaced.
+Dispose of the nodes first, then dispose of their shared scope when you unload the world.
 
-## Incremental updates
+## Apply changes and pick objects
 
-- Transform: call `node.setTransform()`.
-- Visibility: call `node.setVisible()`.
-- Geometry replacement: call `mesh.setGeometry()` with explicit ownership.
-- Material replacement: call `mesh.setMaterial()` with explicit ownership.
-- Text: call `textMesh.setText()`.
-- Image: call `await imageMesh.setSource()`.
-- Removal: call `node.dispose()` and delete the adapter mapping.
+- Use `node.setTransform()` and `node.setVisible()` for ordinary updates.
+- Use `mesh.setGeometry()` and `mesh.setMaterial()` with explicit ownership when replacing resources.
+- Update labels with `textMesh.setText()` and images with `await imageMesh.setSource()`.
+- When removing an object, dispose of its node and remove its ID from the adapter map.
 
-## Picking
-
-Use triangle precision for products, models, image panels, and selectable objects. Use bounds precision for walls and other non-interactive architecture.
-
-Instanced picking returns `instanceId`; adapters should map each instance index back to the compiler primitive ID.
-
-## Capability negotiation
-
-Read `engine.capabilities.features` before declaring support to a host runtime. Do not silently claim shadows, spot lights, or wireframe support while those fields are false.
+Use triangle picking when you need a precise hit on a model or image panel, and bounds picking for coarse tests. For instanced meshes, map the hit's `instanceId` back to the original object. Read `engine.capabilities.features` to determine what the active backend can render.

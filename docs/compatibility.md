@@ -1,19 +1,11 @@
-# Sekai64 stability contracts
+# Compatibility and release channels
 
-## Stable 0.7 baseline
+Install `@blcklab/sekai64@next` for the current 0.8 release candidate. Optional module APIs may change before 0.8 stabilizes.
 
-Sekai64 0.7.0 remains the stable rendering baseline for Anyo 0.9.0 and the Web Surface package family.
+## Rendering
 
-## 0.8 release-candidate contract
+- Use `renderer: 'auto'` to try WebGPU with WebGL2 as a fallback. Choose `renderer: 'webgl2'` for immersive [WebXR](xr.md).
+- Check `engine.capabilities.backend` and `engine.capabilities.features` after initialization.
+- The package provides ESM and TypeScript declarations. Repository commands require Node.js 22.12 or later.
 
-Sekai64 0.8 adds optional modular features without changing the core ownership principles:
-
-- one zero-runtime-dependency public Sekai64 package;
-- explicit side-effect-free optional subpaths;
-- no animation, decoder, streaming, environment, large-scene, or recovery implementation imported by the static root;
-- explicit module setup and awaited reverse-order disposal;
-- no Anyo, Player, Editor, DOM-application, or gameplay state-machine semantics;
-- explicit host ownership of codec implementations and workers;
-- safe static-pose fallback or clear errors when animated assets are loaded without animation support.
-
-Until `0.8.0` stable, optional module interfaces may receive compatible RC refinements. Breaking 0.7 root rendering contracts remain out of scope.
+Install Sekai64 once and import optional features from their own subpaths. [Renderer modules](modular-renderer-modules.md) explains how to enable and dispose of modules. See [Known limitations](limitations.md) before choosing a feature for your app.

@@ -1,94 +1,68 @@
-# @blcklab/sekai64
+<p align="center">
+  <img src="https://cdn.jsdelivr.net/gh/blcklab/sekai64@master/docs/logo.png" alt="Sekai64 logo" width="110" />
+</p>
 
-A modular WebGPU/WebGL2 TypeScript renderer for interactive 3D applications, glTF/GLB content, VRM characters, large scenes, media surfaces, and optional WebXR.
+# Sekai64
 
-> `0.8.0-rc.39` is a release candidate and is published under the `next` npm dist-tag.
+Sekai64 is a TypeScript renderer for interactive 3D on the web. Start with a scene, load a glTF model or VRM character, or build an explorable world. It runs on WebGPU and WebGL2 and has no third-party runtime dependencies.
 
-## Installation 
+<p align="left">
+  <a href="https://www.npmjs.com/package/@blcklab/sekai64"><img src="https://img.shields.io/npm/v/@blcklab/sekai64/next?style=flat-square&amp;label=npm%20next" alt="npm release candidate version" /></a>
+  <a href="https://www.npmjs.com/package/@blcklab/sekai64"><img src="https://img.shields.io/npm/dm/@blcklab/sekai64?style=flat-square" alt="monthly npm downloads" /></a>
+  <a href="https://github.com/blcklab/sekai64/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/blcklab/sekai64/ci.yml?branch=master&amp;style=flat-square" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/blcklab/sekai64?style=flat-square" alt="MIT license" /></a>
+</p>
+
+## Install
 
 ```bash
 npm install @blcklab/sekai64@next
 ```
 
-The public package has zero third-party runtime dependencies. Optional Draco, Meshopt, and KTX2/Basis codec bridges are separate host-injected packages.
+The `next` tag gives you the 0.8 release candidate. See the [compatibility guide](docs/compatibility.md) for release details.
 
-## Quick start
+## Draw a cube
+
+Add a canvas to your page.
+
+```html
+<canvas id="app" width="640" height="360"></canvas>
+```
+
+Run this in your app's browser entry point. The `auto` renderer tries WebGPU first and falls back to WebGL2.
 
 ```ts
-import { createEngine, PerspectiveCamera, Scene } from '@blcklab/sekai64'
-import { loadModel } from '@blcklab/sekai64/gltf'
+import {
+  BasicMaterial, BoxGeometry, Mesh, PerspectiveCamera, createEngine, createScene,
+} from '@blcklab/sekai64'
 
 const engine = await createEngine({ canvas: '#app', renderer: 'auto' })
-const scene = new Scene()
-const camera = new PerspectiveCamera()
+const scene = createScene()
+const camera = new PerspectiveCamera({ fieldOfView: 60 })
+camera.position.set(0, 0, 4)
 
-const model = await loadModel('/models/product.glb')
-scene.add(model)
+const cube = new Mesh({
+  geometry: new BoxGeometry(),
+  material: new BasicMaterial({ baseColor: '#8da2fb' }),
+  ownsResources: true,
+})
+scene.add(cube)
 
-// Dispose model-owned geometry, materials and shared asset references.
-model.dispose()
-```
-
-## Capabilities
-
-- WebGPU rendering with WebGL2 fallback
-- Generic material UV scale/offset/rotation plus clamp/repeat/mirror-repeat wrapping with WebGL2/WebGPU parity
-- glTF/GLB loading, including binary VRM containers
-- PBR materials, MToon/VRM material support, textures, lights, cameras, and picking
-- Optional animation, environment, streaming, recovery, large-scene, dynamic-texture, and WebXR modules
-- Generic packed `PointField` scene primitive with world-space or translation-invariant directional rendering in WebGL2/WebGPU
-- Skeleton animation, morph targets, clips, mixers, crossfades, and markers
-- HDR environment lighting and renderer quality controls
-- Orbit and first-person controls
-- Explicit resource ownership and disposal
-
-## Character rendering
-
-```ts
-import { CHARACTER_VISUAL_PRESET } from '@blcklab/sekai64/renderer'
-
-renderer.setColorManagement?.(CHARACTER_VISUAL_PRESET.colorManagement)
-renderer.setEnvironmentLighting?.(CHARACTER_VISUAL_PRESET.environmentLighting)
-renderer.setShadowOptions?.(CHARACTER_VISUAL_PRESET.shadows)
-renderer.setImageQuality?.(CHARACTER_VISUAL_PRESET.imageQuality)
-if (CHARACTER_VISUAL_PRESET.postProcessing) {
-  renderer.setPostProcessing?.(CHARACTER_VISUAL_PRESET.postProcessing)
-}
-```
-
-## Camera controls
-
-```ts
-import { OrbitControls } from '@blcklab/sekai64/controls'
-
-camera.position.set(3, 2, 5)
-camera.lookAt([0, 1, 0])
-
-const controls = new OrbitControls({
-  camera,
-  target: [0, 1, 0],
-  eventTarget: canvas,
+engine.start(({ deltaTime }) => {
+  cube.rotation.y += deltaTime
+  engine.render(scene, camera)
 })
 ```
 
-## Package entry points
+When your app unmounts, stop the loop with `engine.stop()`, dispose of the scene and camera, then await `engine.disposeAsync()`.
 
-Sekai64 exposes focused subpaths such as `gltf`, `animation`, `controls`, `environment`, `large-scene`, `recovery`, `postprocessing`, `xr`, and renderer-specific entries. See the [documentation index](docs/README.md).
+## Keep exploring
 
-## Compatibility and limitations
-
-See [Compatibility](docs/compatibility.md) and [Limitations](docs/limitations.md) before selecting optional features for production applications.
+- [Load a glTF model or VRM character](docs/assets-gltf.md)
+- [Add orbit or first-person controls](docs/coordinate-system.md#camera-controls)
+- [Try the interactive playground examples](docs/PRINCIPIA_PLAYGROUND.md)
+- [Browse the guides](docs/README.md) or [read the release notes](CHANGELOG.md)
 
 ## License
 
-MIT
-
-## Procedural cloud authoring (rc.52 freeze)
-
-Sekai64 exposes one generic dynamic-cloud renderer state. Cloud identity and art direction belong to the host/world, not to renderer-specific cloud systems. In addition to coverage, density, scale, seed, offset and evolution, worlds may author macro/detail scale, bounded detail breakup, edge softness, warp, horizon presence/softness, lighting response, cloud colors, and an independent detail-motion channel.
-
-The renderer keeps deterministic seeded noise and WebGL2/WebGPU parity. Hosts should keep a session seed stable, drive macro `offset`/`evolution` for large cloud motion, and optionally drive `detailOffset`/`detailEvolution` more slowly or along a slightly different direction for organic breakup. Horizon visibility is a style input rather than a hard renderer fade.
-
-The rc.52 contract closes the final projection-boundary gap: worlds may author `horizonExtension`, `horizonCompression`, and `horizonAtmosphericFade` so distant cloud banks can continue slightly beneath the mathematical horizon without exposing a horizontal cutoff. The continuation is still part of the background pass, so scene geometry renders normally in front and downward views fade the cloud underlap away.
-
-The rc.52 contract is intended to be the cloud-feature freeze: future cloud looks and horizon profiles should be created by changing authored world/runtime values rather than modifying Sekai64.
+[MIT](LICENSE)

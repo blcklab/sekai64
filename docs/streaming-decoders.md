@@ -1,13 +1,11 @@
-# Streaming and decoder adapters
+# Streaming and decoders
 
-`@blcklab/sekai64/streaming` provides priority scheduling, request deduplication, leases/reference counts, cancellation, and worker-compatible task execution.
+Use `@blcklab/sekai64/streaming` to prioritize asset requests, deduplicate shared work, cancel tasks, or run tasks in a worker. Leases track when callers still need a shared result.
 
-`@blcklab/sekai64/decoders` is only a registry and contract. It does not contain codec code.
+Use `@blcklab/sekai64/decoders` to register a decoder for your own asset pipeline. The optional bridges take a decoder or transcoder supplied by your app.
 
-Optional bridges are separate packages:
+- [Draco bridge](../optional-adapters/draco/README.md)
+- [Meshopt bridge](../optional-adapters/meshopt/README.md)
+- [KTX2/Basis bridge](../optional-adapters/ktx2/README.md)
 
-- `@blcklab/sekai64-draco`
-- `@blcklab/sekai64-meshopt`
-- `@blcklab/sekai64-ktx2`
-
-Each bridge requires a host-provided decoder/transcoder. This keeps WASM, workers, and licensing choices outside the Sekai64 root bundle.
+For Draco-compressed glTF in the browser, the [glTF loader](assets-gltf.md#draco-compressed-models) can fetch its browser decoder on demand.

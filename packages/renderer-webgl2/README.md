@@ -1,3 +1,3 @@
-# @sekai64-internal/renderer-webgl2
+# WebGL2 renderer
 
-Private workspace module for Sekai64. It is compiled into the public `@blcklab/sekai64/renderer-webgl2` subpath and is not published independently.
+Choose `renderer: 'webgl2'` when you create an engine, or import `WebGL2Renderer` from `@blcklab/sekai64/renderers/webgl2`. See the [WebXR guide](../../docs/xr.md) for immersive rendering.

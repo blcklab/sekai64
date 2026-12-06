@@ -1,29 +1,40 @@
-# Anime rendering
+# Toon shading and VRM
 
-Sekai64 `StandardMaterial` supports two shading models:
+Use `shadingModel: 'toon'` on a `StandardMaterial` to add cel shading to a mesh. It works on WebGL2 and WebGPU with the standard material's texture, lighting, and alpha settings.
 
 ```ts
-new StandardMaterial({
+import { StandardMaterial } from '@blcklab/sekai64'
+
+const material = new StandardMaterial({
   baseColor: '#eeb7c5',
   shadingModel: 'toon',
   toon: {
     shadeSteps: 3,
     shadowColor: '#77749f',
-    shadowStrength: 0.68,
-    highlightColor: '#fff5cf',
-    highlightStrength: 0.24,
     rimColor: '#ffe8f0',
     rimStrength: 0.24,
-    rimPower: 2.2,
     outlineColor: '#29283b',
     outlineStrength: 0.78,
-    outlinePower: 4.5,
   },
 })
 ```
 
-The toon path works in both WebGL2 and WebGPU and remains inside the existing standard-material pipeline, so it retains textures, point and directional lights, shadow maps, alpha handling, batching, and instancing.
+In this shading mode, `outlineStrength` darkens the silhouette inside the material shader.
 
-## Current outline behavior
+## Render a VRM character
 
-`outlineStrength` controls view-dependent silhouette darkening in the material shader. It is lightweight and batching-safe. It is not yet a geometry-expanded inverted-hull outline or a screen-space edge pass, so it does not draw internal object boundaries.
+[Load the VRM through the glTF loader](assets-gltf.md). The loader reads supported MToon settings, including shade, shading shift, matcap, and rim textures. For character previews, apply the renderer's character preset to an existing engine.
+
+```ts
+import { CHARACTER_VISUAL_PRESET as preset } from '@blcklab/sekai64/renderer'
+
+engine.setColorManagement(preset.colorManagement)
+engine.setEnvironmentLighting(preset.environmentLighting)
+engine.setShadowOptions(preset.shadows)
+engine.setImageQuality(preset.imageQuality)
+if (preset.postProcessing) {
+  engine.setPostProcessing(preset.postProcessing)
+}
+```
+
+The preset enables the inverted-hull outline pass for eligible MToon materials with an authored outline width. For close-up product scenes, the same renderer subpath exports `PRODUCT_VISUAL_PRESET`.

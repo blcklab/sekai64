@@ -1,8 +1,3 @@
-# @sekai64-internal/gltf
+# glTF loader
 
-Private workspace module for Sekai64. It is compiled into the public `@blcklab/sekai64/gltf` subpath and is not published independently.
-
-
-## RC.28 compatibility
-
-Supports glTF sparse accessors (including sparse VRM morph/skin data) and lazy browser decoding for `KHR_draco_mesh_compression`. Use `dracoDecoderPath` to self-host decoder files or `draco: false` to disable automatic Draco decoding.
+Import the loader from `@blcklab/sekai64/gltf`. See the [glTF, GLB, and VRM guide](../../docs/assets-gltf.md) for loading models, configuring Draco, and reading diagnostics.
