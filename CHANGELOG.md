@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0-rc.57
+
+- Normalize flipped ImageBitmap uploads through a temporary canvas in WebGL2, including texture refreshes. Preserve WebGPU, raw data, and ordinary canvas upload behavior.
+
 ## 0.8.0-rc.56
 
 - Fixed VRM models rendering with nearly black skin on WebGPU when normal maps rely on reconstructed tangents.

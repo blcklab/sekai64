@@ -7,6 +7,36 @@ import { ClusteredLightGrid, GeometryResidencyManager, RenderQueueBuilder, creat
 import { InstancedMesh, PointField, type Mesh, type Scene } from '@sekai64-internal/scene'
 import { WebGLPostProcessPipeline } from './WebGLPostProcessPipeline.js'
 
+/** Use a temporary canvas so WebGL's ordinary unpack flip applies to a bitmap.
+ * Canvas upload is synchronous; release the scratch backing store immediately.
+ * Do not flip pixels here as that would double-flip during the GL upload.
+ */
+function withBitmapUploadSource<T>(image: TexImageSource | undefined, flipY: boolean, upload: (source: TexImageSource | undefined) => T): T {
+  if (!flipY || typeof ImageBitmap === 'undefined' || !(image instanceof ImageBitmap)) {
+    return upload(image)
+  }
+  let canvas: OffscreenCanvas | HTMLCanvasElement | undefined
+  let context: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null = null
+  try {
+    if (typeof OffscreenCanvas !== 'undefined') {
+      canvas = new OffscreenCanvas(image.width, image.height)
+      context = canvas.getContext('2d')
+    }
+    if (!context && typeof document !== 'undefined') {
+      if (canvas) { canvas.width = 0; canvas.height = 0 }
+      canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      context = canvas.getContext('2d')
+    }
+    if (!canvas || !context) throw new Error('WebGL2 needs a 2D canvas to flip an ImageBitmap texture.')
+    context.drawImage(image, 0, 0)
+    return upload(canvas)
+  } finally {
+    if (canvas) { canvas.width = 0; canvas.height = 0 }
+  }
+}
+
 interface WebGLGeometry {
   vao: WebGLVertexArrayObject
   positionBuffer: WebGLBuffer
@@ -2112,9 +2142,15 @@ export class WebGL2Renderer implements RecoverableRenderer {
       this.textureResidency.touch(texture, cached.bytes, this.frameIndex, () => this.evictTexture(texture, cached))
       return cached
     }
-    const gl = this.gl as WebGL2RenderingContext
     if (!texture.image && !texture.dataSource) return this.whiteTexture as WebGLTextureState
     if (texture.width > this.capabilities.maxTextureSize || texture.height > this.capabilities.maxTextureSize) throw new Error(`Texture ${texture.width}×${texture.height} exceeds WebGL2 maxTextureSize ${this.capabilities.maxTextureSize}.`)
+    // Prepare the bitmap before allocating/changing GPU resources. If a 2D
+    // context is unavailable, leave the previous cached texture intact.
+    return withBitmapUploadSource(texture.image, texture.flipY, image => this.uploadTexture(texture, cached, image))
+  }
+
+  private uploadTexture(texture: Texture, cached: WebGLTextureState | undefined, image: TexImageSource | undefined): WebGLTextureState {
+    const gl = this.gl as WebGL2RenderingContext
     const handle = cached?.texture ?? gl.createTexture()
     if (!handle) throw new Error('WebGL2 failed to allocate a texture.')
     if (cached) this.stats.textureMemory = Math.max(0, this.stats.textureMemory - cached.bytes)
@@ -2135,9 +2171,9 @@ export class WebGL2Renderer implements RecoverableRenderer {
         if (level.width === source.width && level.height === source.height) continue
         gl.texImage2D(gl.TEXTURE_2D, mipIndex++, internalFormat, level.width, level.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, level.data)
       }
-    } else if (texture.image) {
-      if (canSubUpload) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, texture.image)
-      else gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, gl.RGBA, gl.UNSIGNED_BYTE, texture.image)
+    } else if (image) {
+      if (canSubUpload) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, image)
+      else gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, gl.RGBA, gl.UNSIGNED_BYTE, image)
     }
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, toFilter(gl, texture.minFilter, texture.generateMipmaps))
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, texture.magFilter === 'nearest' ? gl.NEAREST : gl.LINEAR)
