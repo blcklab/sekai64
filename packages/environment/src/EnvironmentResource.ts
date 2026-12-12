@@ -60,6 +60,21 @@ export class EnvironmentResource extends ManagedResource {
     return output
   }
 
+  /** Tone-mapped linear RGBA, without the 8-bit sRGB quantization of toLdr(). */
+  toDisplayLinear(): Float32Array {
+    this.assertAlive()
+    const output = new Float32Array(this.width * this.height * 4)
+    const scale = this.exposure * this.intensity
+    for (let pixel = 0; pixel < this.width * this.height; pixel += 1) {
+      const source = pixel * 3, target = pixel * 4
+      for (let channel = 0; channel < 3; channel += 1) {
+        output[target + channel] = clamp01(toneMap((this.pixels[source + channel] ?? 0) * scale, this.toneMapping))
+      }
+      output[target + 3] = 1
+    }
+    return output
+  }
+
   protected release(): void { this.pixels.fill(0) }
 }
 

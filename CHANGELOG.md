@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0-rc.58
+
+- Preserve procedural sky display-linear precision with half-float textures and prevent duplicate background tone mapping.
+- Add deterministic output dithering to WebGL2 and WebGPU backgrounds; correct half-float rounding and filtering.
+- Preserve existing sky colors and astronomical calculations.
+
 ## 0.8.0-rc.57
 
 - Normalize flipped ImageBitmap uploads through a temporary canvas in WebGL2, including texture refreshes. Preserve WebGPU, raw data, and ordinary canvas upload behavior.
