@@ -288,6 +288,7 @@ out vec2 v_ndc;
 void main(){vec2 p=gl_VertexID==0?vec2(-1.0,-1.0):(gl_VertexID==1?vec2(3.0,-1.0):vec2(-1.0,3.0));v_ndc=p;gl_Position=vec4(p,0.999999,1.0);}`
 const environmentBackgroundFragment = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 #define PI 3.141592653589793
 in vec2 v_ndc;
 uniform mat4 u_inverseViewProjection;
@@ -392,6 +393,11 @@ void main(){
   color=mix(color,cloud.rgb,cloud.a);
   if(u_params.z>0.5)color=toneMap(color*u_outputParams.x,u_outputParams.y);
   if(u_outputParams.z>0.5)color=linearToSrgb(color);
+  // Dither in the output encoding, immediately before 8-bit storage.
+  if(u_outputParams.w>0.5){
+    float noise=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))))-0.5;
+    color+=vec3(noise/255.0);
+  }
   outColor=vec4(clamp(color,0.0,1.0),1.0);
 }`
 
@@ -1445,8 +1451,8 @@ export class WebGL2Renderer implements RecoverableRenderer {
     gl.useProgram(program.program)
     gl.uniformMatrix4fv(program.inverseViewProjection, false, this.environmentBackgroundInverseViewProjection.elements)
     gl.uniform3f(program.cameraPosition, cameraElements[12] ?? 0, cameraElements[13] ?? 0, cameraElements[14] ?? 0)
-    gl.uniform4f(program.params, environment.backgroundIntensity ?? 1, environment.rotation ?? 0, environment.format === 'rgba16f-linear' ? 1 : 0, 0)
-    gl.uniform4f(program.outputParams, this.colorManagement.exposure, toneMode, this.colorManagement.outputColorSpace === 'srgb' ? 1 : 0, 0)
+    gl.uniform4f(program.params, environment.backgroundIntensity ?? 1, environment.rotation ?? 0, environment.format === 'rgba16f-linear' && !environment.backgroundToneMapped ? 1 : 0, 0)
+    gl.uniform4f(program.outputParams, this.colorManagement.exposure, toneMode, this.colorManagement.outputColorSpace === 'srgb' ? 1 : 0, this.imageQuality.dithering ? 1 : 0)
     const clouds = this.proceduralClouds
     gl.uniform4f(program.cloudParams, clouds.enabled ? 1 : 0, clouds.coverage, clouds.density, clouds.scale)
     gl.uniform4f(program.cloudMotion, clouds.offset[0], clouds.offset[1], clouds.evolution, 0)
@@ -1723,15 +1729,18 @@ export class WebGL2Renderer implements RecoverableRenderer {
     }
     upload(0, level.width, level.height, level.pixels)
     for (let index = 0; index < (mipLevels?.length ?? 0); index += 1) { const mip = mipLevels?.[index]; if (mip) upload(index + 1, mip.width, mip.height, mip.pixels) }
-    const canLinearFilter = !hdr || Boolean(gl.getExtension('OES_texture_float_linear'))
+    // RGBA16F is filterable in core WebGL2; OES_texture_float_linear is for 32-bit float.
     const hasMipLevels = Boolean(mipLevels?.length)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, hasMipLevels || generateMissingMipmaps ? (canLinearFilter ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST_MIPMAP_NEAREST) : (canLinearFilter ? gl.LINEAR : gl.NEAREST))
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, canLinearFilter ? gl.LINEAR : gl.NEAREST)
+    // Half-float mip generation needs a color-renderable format. Base-level
+    // linear filtering remains valid even on devices without float render targets.
+    const generateMipmaps = generateMissingMipmaps && (!hdr || Boolean(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')))
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, hasMipLevels || generateMipmaps ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, clampU ? gl.CLAMP_TO_EDGE : gl.REPEAT)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    if (!hasMipLevels && generateMissingMipmaps) gl.generateMipmap(gl.TEXTURE_2D)
+    if (!hasMipLevels && generateMipmaps) gl.generateMipmap(gl.TEXTURE_2D)
     const bytesPerPixel = hdr ? 8 : 4
-    const bytes = level.width * level.height * bytesPerPixel + (mipLevels?.reduce((sum, mip) => sum + mip.width * mip.height * bytesPerPixel, 0) ?? (generateMissingMipmaps ? Math.ceil(level.width * level.height * bytesPerPixel / 3) : 0))
+    const bytes = level.width * level.height * bytesPerPixel + (mipLevels?.reduce((sum, mip) => sum + mip.width * mip.height * bytesPerPixel, 0) ?? (generateMipmaps ? Math.ceil(level.width * level.height * bytesPerPixel / 3) : 0))
     this.stats.textureMemory += bytes
     this.stats.textureUploads += 1
     return { texture, version: 0, bytes, width: level.width, height: level.height, colorSpace: hdr ? 'linear' : 'srgb', lastUsedFrame: this.frameIndex }

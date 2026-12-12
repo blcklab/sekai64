@@ -40,6 +40,8 @@ export interface RendererEnvironmentMap extends RendererEnvironmentLevel {
   background?: boolean
   /** Independent visible-background intensity; does not change IBL/specular intensity. */
   backgroundIntensity?: number
+  /** Linear pixels already tone-mapped by the authoring resource; skip background tone mapping only. */
+  backgroundToneMapped?: boolean
   label?: string
 }
 

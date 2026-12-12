@@ -10,7 +10,7 @@
       "asset": {
         "provider": "jsdelivr-npm",
         "package": "@blcklab/sekai64",
-        "version": "0.8.0-rc.57",
+        "version": "0.8.0-rc.58",
         "path": "dist/index.js"
       },
       "imports": [
@@ -19,7 +19,7 @@
           "asset": {
             "provider": "jsdelivr-npm",
             "package": "@blcklab/sekai64",
-            "version": "0.8.0-rc.57",
+            "version": "0.8.0-rc.58",
             "path": "dist/controls/index.js"
           }
         }
